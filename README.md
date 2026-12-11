@@ -218,13 +218,15 @@ pytest -v
 
 ## Results
 
-All scans were run from the Windows host (`nmap -sS -p 1-50`, from an administrator shell) against the Ubuntu VM. Raw outputs and log summaries are in `docs/evidence/`.
+Scans of ports 1-50 were run from the Windows host against the Ubuntu VM. Raw outputs, log summaries and the tcpdump diagnosis are in [`docs/evidence/scan-evidence.md`](docs/evidence/scan-evidence.md).
 
-| Scenario | nmap result | Firewall behavior |
-|---|---|---|
-| No firewall | 49 closed, 1 open (port 22) | n/a |
-| Monitor mode | traffic unchanged | `port_scan` logged when the scan reached its 10th distinct port; later packets logged as `banned` but still accepted |
-| Enforce mode | 49 filtered, 1 open (port 22) | scan detected, source banned, remaining probes dropped |
+| Scenario | nmap result | Scan time | Firewall behavior |
+|---|---|---|---|
+| No firewall (`-sS`) | 49 closed, 1 open (22) | 3.12 s | n/a |
+| Monitor mode (`-sT`)* | 49 filtered, 1 open (22) | 6.06 s | `port_scan` logged on the 10th distinct port; later packets logged as `banned` but still accepted |
+| Enforce mode (`-sS`) | 49 filtered, 1 open (22) | 10.34 s | scan detected, source banned, remaining probes dropped |
+
+\*Windows connect scans (`-sT`) misreport closed ports as filtered; see the diagnosis in the evidence file. Dropped probes get no reply, so nmap waits and retries, which is why the enforce-mode scan takes about three times as long as the baseline.
 
 Enforce-mode log summary from one scan: `1 port_scan`, `96 banned`, `8 default`, `1 rule`, `17 outbound`, `52 invalid_state`.
 
@@ -273,4 +275,4 @@ This project is for education and for use on your own systems. Do not scan, floo
 
 ## License
 
-Choose a license for the repository (MIT is common for portfolio projects) and add it as `LICENSE`.
+Released under the MIT License. See [LICENSE](LICENSE).
